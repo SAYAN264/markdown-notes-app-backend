@@ -4,7 +4,24 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: 'https://notesmarkdownapp.netlify.app',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true
+}));
+
+// API Key Middleware
+const API_KEY = process.env.API_KEY;
+app.use((req, res, next) => {
+  if (!API_KEY) {
+    return res.status(500).json({ error: 'API key not set on server' });
+  }
+  const clientKey = req.header('x-api-key');
+  if (clientKey !== API_KEY) {
+    return res.status(401).json({ error: 'Unauthorized: Invalid API key' });
+  }
+  next();
+});
 app.use(express.json());
 
 // Connect to MongoDB
